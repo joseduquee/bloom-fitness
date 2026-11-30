@@ -226,6 +226,14 @@ async function main() {
   }
 
   for (const listener of listeners) listener.socket.disconnect();
+  // Los clientes de demostración no han entrenado de verdad: se marcan ausentes para que esta sesión
+  // no aparezca en su histórico ni cuente para la rotación de su rutina.
+  for (const { client } of session.attendees) {
+    await api(`/sessions/${session.id}/attendees/${client.id}/attendance`, accessToken, {
+      method: 'PUT',
+      body: { attendance: 'ABSENT' },
+    });
+  }
   await api(`/sessions/${session.id}/finish`, accessToken, { method: 'POST' });
 
   const result = {

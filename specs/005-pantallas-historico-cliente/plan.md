@@ -70,3 +70,47 @@ Estado de la pantalla: `REVOKED` si tiene `revokedAt`, `PAIRED` si tiene token y
 
 Listado con estado y última conexión, alta con código, «Volver a emparejar» (código nuevo) y «Revocar» con
 confirmación. El código se muestra una sola vez junto a la dirección `/tv` y la hora de caducidad.
+
+## PR B · Histórico y área del cliente
+
+### Qué cuenta como realizado
+
+Solo las sesiones **finalizadas** en las que el cliente estuvo **presente**. Las series vienen de la copia de la
+sesión (spec 004), así que el histórico no cambia aunque después se editen las plantillas. Si un ejercicio se
+sustituyó durante la sesión, cuenta como el ejercicio que se hizo de verdad.
+
+### API
+
+| Método y ruta | Acceso | Descripción |
+|---|---|---|
+| `GET /clients/:clientId/history` | ADMIN, TRAINER, el propio CLIENT | Últimas 50 sesiones realizadas con ejercicios y series (AC-005-10) |
+| `GET /clients/:clientId/progress` | Ídem | Ejercicios con series registradas, el más reciente primero |
+| `GET /clients/:clientId/progress/:exerciseId` | Ídem | Por sesión: carga máxima, volumen, series y repeticiones (AC-005-11) |
+| `GET /me/overview` | CLIENT | Rutina activa con sus plantillas y la que toca, y próximas sesiones (AC-005-13, AC-005-14) |
+
+- **Privacidad (AC-005-12)**: un cliente que pide el id de otro recibe 404, como si no existiera, para no revelar qué
+  ids son válidos. El personal solo ve a los clientes de su centro.
+- **Volumen** = Σ (repeticiones × carga) de las series de ese ejercicio en la sesión, en kg (`progressMetrics`, en
+  `@bloom/shared`, probado de forma aislada).
+- **Próxima plantilla**: la misma función de rotación que propone la plantilla al iniciar la sesión (AC-003-14), así
+  lo que ve el cliente y lo que propone el panel coinciden siempre.
+
+### Gráficas (AC-005-11)
+
+Componente SVG propio, sin librería de gráficos, siguiendo estas reglas:
+
+- **Dos gráficas, no un doble eje**: carga máxima y volumen tienen escalas muy distintas.
+- Una serie por gráfica: sin leyenda, el título la nombra. Línea de 2 px y puntos de 8 px con anillo blanco.
+  Color `#0d9488` (validado: luminosidad, croma y contraste ≥ 3:1 sobre blanco; el `#0f766e` de la marca se ve
+  casi gris en una gráfica). La rejilla es tenue y el texto usa los grises de texto, nunca el color de la serie.
+- Solo se rotula el último valor. El resto se consulta con el indicador que sigue al puntero o a las flechas del
+  teclado, y en la **tabla de datos** que se puede mostrar debajo.
+- Para lectores de pantalla, la gráfica tiene un resumen («de 60 kg el 5 oct a 65 kg el 26 oct, en 4 sesiones»).
+- Se dibuja al ancho real del contenedor (`ResizeObserver`), así el texto no se encoge en pantallas estrechas.
+
+### Web
+
+- `/historico`: el cliente ve el suyo (menú «Mi histórico»); el personal llega desde la ficha del cliente con
+  «Ver histórico y evolución».
+- `/inicio`: el cliente ve su rutina, con la plantilla que le toca destacada, y sus próximas sesiones; el personal
+  ve las sesiones de hoy con acceso directo a su panel.

@@ -6,6 +6,7 @@ import {
   Download,
   Dumbbell,
   House,
+  History,
   LogOut,
   Tv,
   Users,
@@ -24,7 +25,8 @@ interface NavItem {
     | '/ejercicios'
     | '/plantillas'
     | '/pantallas'
-    | '/importacion';
+    | '/importacion'
+    | '/historico';
   label: string;
   icon: LucideIcon;
   roles: Role[];
@@ -33,6 +35,7 @@ interface NavItem {
 /** Navegación según el rol (spec 001). Las iteraciones siguientes añaden entradas. */
 const navItems: NavItem[] = [
   { to: '/inicio', label: 'Inicio', icon: House, roles: ['ADMIN', 'TRAINER', 'CLIENT'] },
+  { to: '/historico', label: 'Mi histórico', icon: History, roles: ['CLIENT'] },
   { to: '/agenda', label: 'Agenda', icon: CalendarDays, roles: ['ADMIN', 'TRAINER'] },
   { to: '/usuarios', label: 'Usuarios', icon: Users, roles: ['ADMIN'] },
   { to: '/usuarios', label: 'Clientes', icon: Users, roles: ['TRAINER'] },
