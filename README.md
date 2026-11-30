@@ -65,6 +65,12 @@ ordenador, abre `/tv` en otra ventana.
 Con el API arrancado: `pnpm --filter @bloom/api latency`. Qué mide y cómo leer el resultado en
 [`docs/metricas/README.md`](docs/metricas/README.md).
 
+### Medir la calidad de la web y la usabilidad
+
+Lighthouse, Core Web Vitals y axe sobre la compilación de producción: `pnpm --filter @bloom/web quality`
+(ver [`docs/metricas/README.md`](docs/metricas/README.md#calidad-de-la-web)). La prueba con entrenadores y
+el cálculo del SUS están en [`docs/sus`](docs/sus/README.md).
+
 ### Importación de socios
 
 Con `MEMBERS_PROVIDER=mock` (valor por defecto), el administrador puede importar socios ficticios desde

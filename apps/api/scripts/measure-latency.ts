@@ -17,6 +17,8 @@ import { parseArgs } from 'node:util';
 import { io, type Socket } from 'socket.io-client';
 
 const { values: args } = parseArgs({
+  // pnpm reenvía el `--` de `pnpm … script -- --opcion`: se descarta para que valgan las dos formas.
+  args: process.argv.slice(2).filter((arg, i) => !(i === 0 && arg === '--')),
   options: {
     url: { type: 'string', default: 'http://localhost:3000' },
     email: { type: 'string', default: 'entrenador@bloom.test' },

@@ -23,6 +23,9 @@ import { templatesListQuery } from '../../../features/templates/api';
 import { errorMessage } from '../../../lib/api';
 import { formatLongDay, utcToMadrid } from '../../../lib/dates';
 
+/** Lista vacía estable mientras cargan las plantillas o el catálogo (evita repintar las tarjetas). */
+const NONE: never[] = [];
+
 export const Route = createFileRoute('/_app/sesiones/$sessionId')({
   beforeLoad: () => requireRole(Role.ADMIN, Role.TRAINER),
   component: LiveSessionPage,
@@ -63,21 +66,24 @@ function LiveSessionPage() {
             </Badge>
             {session.status === 'IN_PROGRESS' && <ConnectionBadge state={connection} />}
           </span>
-        ) : undefined
+        ) : (
+          // Reserva la línea de la descripción mientras carga para no desplazar el contenido.
+          <span className="block h-5" aria-hidden="true" />
+        )
       }
       actions={
         session?.status === 'IN_PROGRESS' && canManage && <FinishButton sessionId={sessionId} />
       }
     >
       {isPending ? (
-        <div className="flex justify-center p-10">
+        <div key="cargando" className="flex justify-center p-10">
           <Spinner label="Cargando la sesión" />
         </div>
       ) : isError ? (
         <Alert>{errorMessage(error)}</Alert>
       ) : session.status === 'SCHEDULED' ? (
         canManage ? (
-          <StartSection sessionId={sessionId} templates={templates.data?.items ?? []} />
+          <StartSection sessionId={sessionId} templates={templates.data?.items ?? NONE} />
         ) : (
           <Alert tone="info">
             La sesión todavía no ha empezado. Solo el entrenador asignado o un administrador puede
@@ -103,8 +109,8 @@ function LiveSessionPage() {
               key={attendee.client.id}
               sessionId={sessionId}
               attendee={attendee}
-              templates={templates.data?.items ?? []}
-              catalog={catalog.data?.items ?? []}
+              templates={templates.data?.items ?? NONE}
+              catalog={catalog.data?.items ?? NONE}
               readOnly={!canManage}
             />
           ))}

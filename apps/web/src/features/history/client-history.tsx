@@ -24,8 +24,9 @@ export function ClientHistory({ clientId }: { clientId: string }) {
         </h2>
         <div className="p-4">
           {exercises.isPending ? (
-            <div className="flex justify-center p-6">
-              <Spinner label="Cargando ejercicios" />
+            <div className="space-y-4">
+              <div className="h-10" aria-hidden="true" />
+              <ChartsPlaceholder label="Cargando ejercicios" />
             </div>
           ) : exercises.isError ? (
             <Alert>{errorMessage(exercises.error)}</Alert>
@@ -103,9 +104,7 @@ function ExerciseProgress({
       </div>
 
       {progress.isPending ? (
-        <div className="flex justify-center p-6">
-          <Spinner label="Cargando la evolución" />
-        </div>
+        <ChartsPlaceholder label="Cargando la evolución" />
       ) : progress.isError ? (
         <Alert>{errorMessage(progress.error)}</Alert>
       ) : (
@@ -167,6 +166,21 @@ function ExerciseProgress({
           )}
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * Hueco del mismo alto que las dos gráficas (título + 240 px) mientras cargan, para que la tarjeta
+ * no crezca de golpe y empuje lo que hay debajo (CLS, SC-005-2).
+ */
+function ChartsPlaceholder({ label }: { label: string }) {
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <div className="flex h-[268px] items-center justify-center">
+        <Spinner label={label} />
+      </div>
+      <div className="h-[268px]" aria-hidden="true" />
     </div>
   );
 }

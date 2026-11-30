@@ -4,3 +4,6 @@ coverage
 apps/api/src/generated
 apps/web/src/routeTree.gen.ts
 specs/**/*.md
+# Resúmenes generados por los scripts de calidad y de usabilidad
+docs/metricas/calidad-*.md
+docs/metricas/sus-*.md

@@ -14,3 +14,5 @@ apps/api/uploads/
 apps/web/src/routeTree.gen.ts
 playwright-report/
 test-results/
+# Informes HTML de Lighthouse (pnpm --filter @bloom/web quality --informes): solo para consultarlos
+docs/metricas/lighthouse/
