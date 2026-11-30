@@ -28,7 +28,8 @@ Cada rol ve y hace cosas distintas, y la autorización se comprueba siempre en e
 - **AC-001-04** Dado un token de refresco válido, cuando llamo a `/auth/refresh`, entonces recibo un nuevo token de acceso
   y el de refresco se rota (el anterior queda revocado).
 - **AC-001-05** Dado un token de refresco ya usado, cuando se intenta reutilizar, entonces se revoca toda la familia de tokens
-  de ese usuario y se responde 401 (detección de reutilización).
+  de ese usuario y se responde 401 (detección de reutilización). Excepción: durante los 30 s siguientes a su rotación,
+  y si la sesión sigue abierta, se acepta y se rota de nuevo (respuesta perdida o dos pestañas a la vez).
 - **AC-001-06** Cuando cierro sesión, entonces el token de refresco queda revocado y la cookie se borra.
 
 ### HU-001-3 · Control de acceso por rol (P1, Must · RF-02)

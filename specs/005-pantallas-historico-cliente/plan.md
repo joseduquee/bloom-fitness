@@ -143,7 +143,11 @@ Descartado:
 ### Ajustes que salieron de la medición
 
 - **CLS de 0,44 en los históricos.** La barra lateral se estiraba con el contenido y su pie salía de la
-  pantalla. Ahora es fija (`sticky`, alto de la ventana). Además, mientras cargan las gráficas se reserva su alto.
+  pantalla. Ahora es fija (`sticky`, alto de la ventana).
+- **CLS de 0,22 en los históricos de un cliente sin sesiones** (móvil, base recién sembrada). El hueco
+  reservado para las gráficas sobraba y la lista de sesiones subía. Ahora la vista espera a tener las dos
+  listas antes de pintar las tarjetas. El hueco solo se reserva cuando va a haber gráficas, con sus títulos
+  reales. El aviso de «una sola sesión» se decide con el número de sesiones que ya trae la lista.
 - **CLS de 0,16 en el panel** (0,09 en móvil). La cabecera crecía al llegar la sesión. Ahora reserva la línea
   de la descripción, y el indicador de carga ya no se recicla como rejilla.
 - **Panel**: las tarjetas de los asistentes están memorizadas (`memo`). Así no se repintan cuando solo cambia
