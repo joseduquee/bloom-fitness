@@ -8,7 +8,7 @@ import type {
   WorkoutTemplateSummary,
 } from '@bloom/shared';
 import { ChevronLeft, ChevronRight, SkipForward, UserCheck, UserX } from 'lucide-react';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Alert } from '../../components/ui/alert';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -37,7 +37,13 @@ interface AttendeeCardProps {
 }
 
 /** Tarjeta de un asistente en el panel: ejercicio en curso, series y acciones (HU-004-2 a HU-004-4). */
-export function AttendeeCard({
+/**
+ * Memorizada: la página se repinta cuando cambia el estado de la conexión y no hace falta volver a
+ * pintar las tarjetas si sus datos no han cambiado (la caché conserva las mismas referencias).
+ */
+export const AttendeeCard = memo(AttendeeCardView);
+
+function AttendeeCardView({
   sessionId,
   attendee,
   templates,

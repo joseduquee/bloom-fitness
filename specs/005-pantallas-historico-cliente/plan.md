@@ -4,9 +4,10 @@
 |----|-----------|------------|-----------|
 | A  | Pantallas de sala: emparejamiento, `/tv`, revocación | RF-12, RF-13, RNF-02, RNF-04 | AC-005-01 a AC-005-09 |
 | B  | Histórico y área del cliente | RF-14, RF-15 | AC-005-10 a AC-005-14 |
+| C  | Métricas de calidad y usabilidad | RNF-03, RNF-05 | SC-005-1 a SC-005-4 |
 
-Las métricas de calidad (Lighthouse, Core Web Vitals, axe y SUS, SC-005-1 a SC-005-4) se miden al final sobre la
-aplicación completa.
+Las métricas de calidad (Lighthouse, Core Web Vitals, axe y SUS) se miden al final sobre la aplicación completa
+(PR C).
 
 ## PR A · Pantallas de sala
 
@@ -114,3 +115,42 @@ Componente SVG propio, sin librería de gráficos, siguiendo estas reglas:
   «Ver histórico y evolución».
 - `/inicio`: el cliente ve su rutina, con la plantilla que le toca destacada, y sus próximas sesiones; el personal
   ve las sesiones de hoy con acceso directo a su panel.
+
+## PR C · Métricas de calidad y usabilidad
+
+### Medición automática (SC-005-1 a SC-005-3)
+
+Un script propio (`pnpm --filter @bloom/web quality`) con Playwright, Lighthouse y axe-core:
+
+- Abre el Chrome del equipo con un perfil temporal y el puerto de depuración activo. Playwright inicia sesión y
+  Lighthouse audita en ese mismo perfil, así mide las vistas privadas con datos.
+- Prepara los datos por el API como el script de latencia: una sesión en curso con series y una pantalla
+  emparejada. Al terminar marca ausentes a los clientes, cierra la sesión y revoca la pantalla.
+- Vistas: inicio de sesión, inicio, agenda, panel, ejercicios, plantillas, histórico (entrenador y cliente),
+  inicio del cliente y `/tv`.
+- Lighthouse da rendimiento, accesibilidad, LCP, CLS y TBT. INP no existe en laboratorio: se aproxima con la
+  Event Timing API durante una interacción típica de cada vista.
+- axe-core con las etiquetas `wcag2a`, `wcag2aa`, `wcag21a` y `wcag21aa`.
+- Se mide la compilación de producción (`vite preview`). Escritorio es la referencia del personal; móvil
+  (`--movil`) la del cliente.
+
+Descartado:
+
+- **Lighthouse CI o PageSpeed Insights**: necesitan una URL pública y la aplicación no está desplegada.
+- **Lighthouse en la CI**: las vistas privadas necesitan API y base de datos, y en los ejecutores
+  compartidos de GitHub las puntuaciones de rendimiento varían demasiado para usarlas como puerta.
+
+### Ajustes que salieron de la medición
+
+- **CLS de 0,44 en los históricos.** La barra lateral se estiraba con el contenido y su pie salía de la
+  pantalla. Ahora es fija (`sticky`, alto de la ventana). Además, mientras cargan las gráficas se reserva su alto.
+- **CLS de 0,16 en el panel** (0,09 en móvil). La cabecera crecía al llegar la sesión. Ahora reserva la línea
+  de la descripción, y el indicador de carga ya no se recicla como rejilla.
+- **Panel**: las tarjetas de los asistentes están memorizadas (`memo`). Así no se repintan cuando solo cambia
+  el estado de la conexión.
+
+### Usabilidad (SC-005-4)
+
+Prueba moderada con 3 a 5 entrenadores: siete tareas del flujo real, pensar en voz alta, cuestionario SUS y
+entrevista breve. Protocolo, cuestionario y plantillas en `docs/sus`. El script `pnpm --filter @bloom/web sus`
+calcula el SUS de cada participante, la media y la desviación, y el éxito y el tiempo de cada tarea.

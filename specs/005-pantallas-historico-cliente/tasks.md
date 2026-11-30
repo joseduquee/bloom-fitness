@@ -23,3 +23,15 @@ Rama: `feature/RF-14-historico-cliente`
 - [x] T514 Inicio del personal con las sesiones de hoy y acceso directo al panel.
 - [x] T515 Ajuste de la pantalla: en modo de espera la cabecera no repite la hora ni el centro.
 - [x] T516 El script de latencia marca ausentes a los clientes de su sesión de prueba para no ensuciar su histórico.
+
+## PR C · Métricas de calidad y usabilidad
+
+Rama: `feature/SC-005-calidad`
+
+- [x] T520 Script `quality`: Lighthouse, Core Web Vitals, INP aproximado y axe en las vistas principales, en
+      escritorio y móvil (SC-005-1 a SC-005-3).
+- [x] T521 CLS: barra lateral fija, hueco reservado para las gráficas y cabecera del panel estable.
+- [x] T522 Tarjetas del panel memorizadas.
+- [x] T523 Protocolo, cuestionario SUS, plantillas y script `sus` con pruebas (SC-005-4).
+- [x] T524 Los scripts aceptan las opciones con o sin `--` tras el nombre.
+- [ ] T525 Prueba con entrenadores y resultados en `docs/metricas`.

@@ -70,14 +70,14 @@ function AppLayout() {
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
-      <aside className="border-b border-slate-200 bg-white lg:flex lg:min-h-dvh lg:flex-col lg:border-r lg:border-b-0">
+      <aside className="border-b border-slate-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-b-0">
         <div className="flex items-center gap-2 px-6 py-4 text-lg font-semibold text-brand-900">
           <img src="/favicon.svg" alt="" className="size-7" />
           Bloom Fitness
         </div>
         <nav
           aria-label="Principal"
-          className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col"
+          className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-y-auto"
         >
           {items.map((item) => (
             <Link
