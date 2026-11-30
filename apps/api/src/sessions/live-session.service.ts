@@ -339,7 +339,7 @@ export class LiveSessionService {
   }
 
   /** Posición que toca según la última sesión terminada del cliente con esta rutina. */
-  private async nextPosition(clientId: string, routine: ActiveRoutine): Promise<number> {
+  async nextPosition(clientId: string, routine: ActiveRoutine): Promise<number> {
     const last = await this.prisma.sessionAttendee.findFirst({
       where: {
         clientId,

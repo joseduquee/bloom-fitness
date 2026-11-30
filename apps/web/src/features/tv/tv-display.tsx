@@ -48,8 +48,9 @@ export function TvDisplay({ state }: { state: TvState }) {
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-slate-950 text-white">
       <header className="flex shrink-0 items-center justify-between px-10 py-5">
+        {/* En modo de espera la hora y el centro ya salen en grande: la cabecera solo avisa. */}
         <p className="text-3xl font-semibold text-emerald-300">
-          {state.center?.name ?? 'Bloom Fitness'}
+          {attendees.length > 0 && (state.center?.name ?? 'Bloom Fitness')}
         </p>
         <div className="flex items-center gap-6">
           {offline && (
@@ -61,7 +62,9 @@ export function TvDisplay({ state }: { state: TvState }) {
               {state.connection === 'connecting' ? 'Conectando…' : 'Reconectando…'}
             </p>
           )}
-          <p className="text-4xl font-semibold tabular-nums">{clockFormat.format(now)}</p>
+          {attendees.length > 0 && (
+            <p className="text-4xl font-semibold tabular-nums">{clockFormat.format(now)}</p>
+          )}
         </div>
       </header>
 

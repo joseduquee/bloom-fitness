@@ -2,6 +2,7 @@ export * from './auth';
 export * from './errors';
 export * from './exercises';
 export * from './health';
+export * from './history';
 export * from './live';
 export * from './realtime';
 export * from './members';

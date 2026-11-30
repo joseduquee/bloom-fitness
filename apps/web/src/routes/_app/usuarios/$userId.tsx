@@ -102,7 +102,18 @@ function UserDetail({ user }: { user: User }) {
             </dl>
           )}
         </Card>
-        {user.role === Role.CLIENT && <RoutinesSection clientId={user.id} />}
+        {user.role === Role.CLIENT && (
+          <>
+            <RoutinesSection clientId={user.id} />
+            <Link
+              to="/historico"
+              search={{ cliente: user.id }}
+              className="inline-flex h-10 items-center rounded-lg bg-white px-4 text-sm font-medium text-slate-900 ring-1 ring-slate-300 ring-inset hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
+            >
+              Ver histórico y evolución
+            </Link>
+          </>
+        )}
       </div>
 
       <div className="space-y-6">
