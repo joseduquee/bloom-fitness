@@ -34,4 +34,7 @@ Rama: `feature/SC-005-calidad`
 - [x] T522 Tarjetas del panel memorizadas.
 - [x] T523 Protocolo, cuestionario SUS, plantillas y script `sus` con pruebas (SC-005-4).
 - [x] T524 Los scripts aceptan las opciones con o sin `--` tras el nombre.
+- [x] T526 Histórico sin saltos con un cliente sin sesiones: no se reserva un hueco que pueda sobrar.
+- [x] T527 El script de calidad dejaba sin sesión al entrenador: al acabar cada auditoría, Lighthouse cortaba una
+      renovación del token. Corregido en el API (spec 001, T116).
 - [ ] T525 Prueba con entrenadores y resultados en `docs/metricas`.

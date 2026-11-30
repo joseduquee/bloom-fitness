@@ -1,0 +1,135 @@
+{
+  "fecha": "2026-11-30T22:01:30.082Z",
+  "formato": "escritorio",
+  "web": "http://localhost:4173",
+  "api": "http://localhost:3000",
+  "vistas": [
+    {
+      "vista": "Inicio de sesión",
+      "ruta": "/login",
+      "rendimiento": 100,
+      "accesibilidad": 100,
+      "lcpMs": 214,
+      "cls": 0,
+      "tbtMs": 0,
+      "inpAproxMs": 32,
+      "axeErrores": 0,
+      "axeDetalle": []
+    },
+    {
+      "vista": "Inicio del entrenador",
+      "ruta": "/inicio",
+      "rendimiento": 100,
+      "accesibilidad": 100,
+      "lcpMs": 208,
+      "cls": 0,
+      "tbtMs": 0,
+      "inpAproxMs": null,
+      "axeErrores": 0,
+      "axeDetalle": []
+    },
+    {
+      "vista": "Agenda",
+      "ruta": "/agenda",
+      "rendimiento": 100,
+      "accesibilidad": 100,
+      "lcpMs": 221,
+      "cls": 0,
+      "tbtMs": 0,
+      "inpAproxMs": 40,
+      "axeErrores": 0,
+      "axeDetalle": []
+    },
+    {
+      "vista": "Panel de la sesión",
+      "ruta": "/sesiones/391591db-87c5-48cc-b0d5-cf56a8bb5e80",
+      "rendimiento": 100,
+      "accesibilidad": 100,
+      "lcpMs": 653,
+      "cls": 0,
+      "tbtMs": 0,
+      "inpAproxMs": 56,
+      "axeErrores": 0,
+      "axeDetalle": []
+    },
+    {
+      "vista": "Ejercicios",
+      "ruta": "/ejercicios",
+      "rendimiento": 100,
+      "accesibilidad": 100,
+      "lcpMs": 207,
+      "cls": 0,
+      "tbtMs": 0,
+      "inpAproxMs": 32,
+      "axeErrores": 0,
+      "axeDetalle": []
+    },
+    {
+      "vista": "Plantillas",
+      "ruta": "/plantillas",
+      "rendimiento": 100,
+      "accesibilidad": 100,
+      "lcpMs": 207,
+      "cls": 0,
+      "tbtMs": 0,
+      "inpAproxMs": null,
+      "axeErrores": 0,
+      "axeDetalle": []
+    },
+    {
+      "vista": "Histórico (entrenador)",
+      "ruta": "/historico?cliente=c2ac1953-5077-4b4c-8155-af2d69313a2b",
+      "rendimiento": 100,
+      "accesibilidad": 100,
+      "lcpMs": 610,
+      "cls": 0,
+      "tbtMs": 0,
+      "inpAproxMs": null,
+      "axeErrores": 0,
+      "axeDetalle": []
+    },
+    {
+      "vista": "Inicio del cliente",
+      "ruta": "/inicio",
+      "rendimiento": 100,
+      "accesibilidad": 100,
+      "lcpMs": 605,
+      "cls": 0,
+      "tbtMs": 0,
+      "inpAproxMs": null,
+      "axeErrores": 0,
+      "axeDetalle": []
+    },
+    {
+      "vista": "Mi histórico",
+      "ruta": "/historico",
+      "rendimiento": 100,
+      "accesibilidad": 100,
+      "lcpMs": 586,
+      "cls": 0,
+      "tbtMs": 0,
+      "inpAproxMs": null,
+      "axeErrores": 0,
+      "axeDetalle": []
+    },
+    {
+      "vista": "Pantalla de sala (/tv)",
+      "ruta": "/tv",
+      "rendimiento": 100,
+      "accesibilidad": 100,
+      "lcpMs": 404,
+      "cls": 0,
+      "tbtMs": 0,
+      "inpAproxMs": null,
+      "axeErrores": 0,
+      "axeDetalle": []
+    }
+  ],
+  "objetivos": {
+    "SC-005-1 Lighthouse ≥ 90 (rendimiento y accesibilidad)": true,
+    "SC-005-2 LCP ≤ 2500 ms": true,
+    "SC-005-2 CLS ≤ 0,1": true,
+    "SC-005-2 INP ≤ 200 ms (aprox.)": true,
+    "SC-005-3 0 errores axe A/AA": true
+  }
+}

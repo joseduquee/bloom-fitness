@@ -4,7 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import type { ActivateAccountRequest, SessionResponse, SessionUser } from '@bloom/shared';
 import { randomUUID } from 'node:crypto';
 import type { Env } from '../config/env';
-import type { User } from '../generated/prisma/client';
+import type { RefreshToken, User } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AccessTokenPayload } from './auth-user';
 import { LoginAttemptsService } from './login-attempts.service';
@@ -20,6 +20,8 @@ export interface IssuedSession {
 
 const INVALID_CREDENTIALS = 'Correo o contraseña incorrectos.';
 const INVALID_SESSION = 'La sesión ha caducado. Vuelve a iniciar sesión.';
+/** Margen en el que un token recién rotado aún se acepta (ver `refreshRotated`). */
+export const REFRESH_REUSE_GRACE_MS = 30_000;
 
 @Injectable()
 export class AuthService {
@@ -58,7 +60,8 @@ export class AuthService {
 
   /**
    * Rota el token de refresco (AC-001-04). Si el token ya estaba revocado, alguien lo ha
-   * reutilizado: se revocan todas las sesiones del usuario (AC-001-05).
+   * reutilizado: se revocan todas las sesiones del usuario (AC-001-05), salvo en el margen de
+   * gracia que explica `refreshRotated`.
    */
   async refresh(refreshToken: string | undefined): Promise<IssuedSession> {
     if (!refreshToken) {
@@ -72,23 +75,46 @@ export class AuthService {
       throw new UnauthorizedException(INVALID_SESSION);
     }
     if (stored.revokedAt) {
-      await this.revokeAllSessions(stored.userId);
-      throw new UnauthorizedException(INVALID_SESSION);
+      return this.refreshRotated(stored);
     }
     if (stored.expiresAt <= new Date() || !stored.user.isActive) {
       throw new UnauthorizedException(INVALID_SESSION);
     }
 
-    // Solo una petición puede consumir el token aunque lleguen dos a la vez.
-    const consumed = await this.prisma.refreshToken.updateMany({
+    await this.prisma.refreshToken.updateMany({
       where: { id: stored.id, revokedAt: null },
       data: { revokedAt: new Date() },
     });
-    if (consumed.count === 0) {
-      await this.revokeAllSessions(stored.userId);
-      throw new UnauthorizedException(INVALID_SESSION);
-    }
+    // Si otra petición con la misma cookie lo ha consumido entre la lectura y aquí (dos pestañas a la
+    // vez), el token era válido al leerlo: las dos reciben una sesión de la misma familia.
     return this.issueSession(stored.user, stored.familyId);
+  }
+
+  /**
+   * Un token que ya se rotó solo se acepta durante `REFRESH_REUSE_GRACE_MS` y si su sesión sigue
+   * viva (queda un token activo en la familia). Cubre los casos legítimos: la respuesta con la
+   * cookie nueva no llegó al navegador (se cerró la pestaña o se cortó la red) o dos pestañas
+   * renovaron a la vez. Se retira el sucesor y se emite otro en la misma familia.
+   * Fuera de ese margen, o si la sesión se cerró, es una reutilización: se revoca todo (AC-001-05).
+   */
+  private async refreshRotated(stored: RefreshToken & { user: User }): Promise<IssuedSession> {
+    const now = new Date();
+    const withinGrace =
+      stored.revokedAt !== null &&
+      now.getTime() - stored.revokedAt.getTime() <= REFRESH_REUSE_GRACE_MS &&
+      stored.expiresAt > now &&
+      stored.user.isActive;
+    if (withinGrace) {
+      const successors = await this.prisma.refreshToken.updateMany({
+        where: { familyId: stored.familyId, revokedAt: null },
+        data: { revokedAt: now },
+      });
+      if (successors.count > 0) {
+        return this.issueSession(stored.user, stored.familyId);
+      }
+    }
+    await this.revokeAllSessions(stored.userId);
+    throw new UnauthorizedException(INVALID_SESSION);
   }
 
   /** AC-001-06. Cerrar sesión con un token desconocido no es un error. */

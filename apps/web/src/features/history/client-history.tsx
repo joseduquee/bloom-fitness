@@ -11,10 +11,25 @@ import { formatNumber } from './chart-scale';
 import { HistorySessions } from './history-sessions';
 import { ProgressChart } from './progress-chart';
 
+const CHART_TITLES = [
+  'Carga máxima por sesión',
+  'Volumen por sesión (series × repeticiones × carga)',
+] as const;
+
 /** Histórico de un cliente: evolución por ejercicio y sesiones realizadas (HU-005-3). */
 export function ClientHistory({ clientId }: { clientId: string }) {
   const sessions = useQuery(historyQuery(clientId));
   const exercises = useQuery(progressExercisesQuery(clientId));
+
+  // Hasta saber si hay gráficas y cuántas sesiones hay no se pinta ninguna tarjeta: si se reservara un
+  // hueco que luego sobra, la lista de sesiones saltaría hacia arriba (CLS, SC-005-2).
+  if (sessions.isPending || exercises.isPending) {
+    return (
+      <div className="flex justify-center p-10">
+        <Spinner label="Cargando el histórico" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -23,12 +38,7 @@ export function ClientHistory({ clientId }: { clientId: string }) {
           Evolución
         </h2>
         <div className="p-4">
-          {exercises.isPending ? (
-            <div className="space-y-4">
-              <div className="h-10" aria-hidden="true" />
-              <ChartsPlaceholder label="Cargando ejercicios" />
-            </div>
-          ) : exercises.isError ? (
+          {exercises.isError ? (
             <Alert>{errorMessage(exercises.error)}</Alert>
           ) : exercises.data.items.length === 0 ? (
             <p className="p-4 text-center text-sm text-slate-500">
@@ -39,6 +49,7 @@ export function ClientHistory({ clientId }: { clientId: string }) {
               clientId={clientId}
               options={exercises.data.items.map(({ id, name, sessions: count }) => ({
                 id,
+                sessions: count,
                 label: `${name} (${count} ${count === 1 ? 'sesión' : 'sesiones'})`,
               }))}
             />
@@ -50,11 +61,7 @@ export function ClientHistory({ clientId }: { clientId: string }) {
         <h2 className="border-b border-slate-200 px-4 py-3 text-base font-semibold text-slate-900">
           Sesiones realizadas
         </h2>
-        {sessions.isPending ? (
-          <div className="flex justify-center p-8">
-            <Spinner label="Cargando sesiones" />
-          </div>
-        ) : sessions.isError ? (
+        {sessions.isError ? (
           <div className="p-4">
             <Alert>{errorMessage(sessions.error)}</Alert>
           </div>
@@ -71,12 +78,14 @@ function ExerciseProgress({
   options,
 }: {
   clientId: string;
-  options: { id: string; label: string }[];
+  options: { id: string; label: string; sessions: number }[];
 }) {
   const [exerciseId, setExerciseId] = useState(options[0]?.id ?? '');
   const [showTable, setShowTable] = useState(false);
   const progress = useQuery({ ...progressQuery(clientId, exerciseId), enabled: !!exerciseId });
   const points = progress.data?.points ?? [];
+  // El número de sesiones ya viene en la lista: el aviso se decide antes de cargar los puntos.
+  const singleSession = options.find((option) => option.id === exerciseId)?.sessions === 1;
 
   return (
     <div className="space-y-4">
@@ -103,6 +112,11 @@ function ExerciseProgress({
         </button>
       </div>
 
+      {singleSession && (
+        <p className="text-sm text-slate-500">
+          Con una sola sesión todavía no hay evolución que comparar.
+        </p>
+      )}
       {progress.isPending ? (
         <ChartsPlaceholder label="Cargando la evolución" />
       ) : progress.isError ? (
@@ -112,21 +126,16 @@ function ExerciseProgress({
           {/* Dos medidas con escalas distintas: dos gráficas, nunca un doble eje. */}
           <div className="grid gap-6 lg:grid-cols-2">
             <ProgressChart
-              title="Carga máxima por sesión"
+              title={CHART_TITLES[0]}
               unit="kg"
               points={points.map((p) => ({ date: p.date, value: p.maxLoadKg }))}
             />
             <ProgressChart
-              title="Volumen por sesión (series × repeticiones × carga)"
+              title={CHART_TITLES[1]}
               unit="kg"
               points={points.map((p) => ({ date: p.date, value: p.volumeKg }))}
             />
           </div>
-          {points.length === 1 && (
-            <p className="text-sm text-slate-500">
-              Con una sola sesión todavía no hay evolución que comparar.
-            </p>
-          )}
           {showTable && (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
@@ -171,16 +180,22 @@ function ExerciseProgress({
 }
 
 /**
- * Hueco del mismo alto que las dos gráficas (título + 240 px) mientras cargan, para que la tarjeta
- * no crezca de golpe y empuje lo que hay debajo (CLS, SC-005-2).
+ * Mientras cargan los puntos se reserva el mismo espacio que ocuparán las dos gráficas: los títulos reales
+ * (en móvil el segundo ocupa dos líneas) y el alto del dibujo. Así la tarjeta no cambia de tamaño (CLS).
  */
 function ChartsPlaceholder({ label }: { label: string }) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <div className="flex h-[268px] items-center justify-center">
-        <Spinner label={label} />
-      </div>
-      <div className="h-[268px]" aria-hidden="true" />
+      {CHART_TITLES.map((title, index) => (
+        <div key={title} className="space-y-2">
+          <p className="text-sm font-semibold text-slate-900" aria-hidden="true">
+            {title}
+          </p>
+          <div className="flex h-[240px] items-center justify-center">
+            {index === 0 && <Spinner label={label} />}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

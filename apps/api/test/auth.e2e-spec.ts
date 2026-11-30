@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { sessionResponseSchema } from '@bloom/shared';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { REFRESH_REUSE_GRACE_MS } from '../src/auth/auth.service';
 import { LoginAttemptsService } from '../src/auth/login-attempts.service';
 import type { PrismaService } from '../src/prisma/prisma.service';
 import {
@@ -106,18 +107,57 @@ describe('Autenticación (spec 001, integración)', () => {
       expect(refreshCookie(res.headers['set-cookie'])).not.toBe(cookie);
     });
 
+    /** Lleva la rotación de todos los tokens ya rotados a antes del margen de gracia. */
+    const expireGrace = () =>
+      prisma.refreshToken.updateMany({
+        where: { revokedAt: { not: null } },
+        data: { revokedAt: new Date(Date.now() - REFRESH_REUSE_GRACE_MS - 1000) },
+      });
+
     it('AC-001-05: reutilizar un token ya usado revoca todas las sesiones del usuario', async () => {
       const first = await login(app, 'ana@bloom.test');
       const otherDevice = await login(app, 'ana@bloom.test');
 
       const rotated = await http().post('/auth/refresh').set('Cookie', first.cookie).expect(200);
       const newCookie = refreshCookie(rotated.headers['set-cookie']);
+      await expireGrace();
 
-      // Alguien reutiliza el token antiguo…
+      // Alguien reutiliza el token antiguo pasado el margen…
       await http().post('/auth/refresh').set('Cookie', first.cookie).expect(401);
       // …y a partir de ahí no funciona ninguna sesión del usuario.
       await http().post('/auth/refresh').set('Cookie', newCookie).expect(401);
       await http().post('/auth/refresh').set('Cookie', otherDevice.cookie).expect(401);
+    });
+
+    it('AC-001-05: si la cookie nueva no llegó al navegador, el token anterior vale unos segundos', async () => {
+      const first = await login(app, 'ana@bloom.test');
+      // La respuesta de esta renovación se pierde (pestaña cerrada, red cortada)…
+      await http().post('/auth/refresh').set('Cookie', first.cookie).expect(200);
+
+      // …y el navegador vuelve con la cookie anterior: sigue dentro de la sesión.
+      const retry = await http().post('/auth/refresh').set('Cookie', first.cookie).expect(200);
+      const cookie = refreshCookie(retry.headers['set-cookie']);
+      await http().post('/auth/refresh').set('Cookie', cookie).expect(200);
+    });
+
+    it('AC-001-05: dos pestañas que renuevan a la vez con la misma cookie siguen dentro', async () => {
+      const { cookie } = await login(app, 'ana@bloom.test');
+      const [a, b] = await Promise.all([
+        http().post('/auth/refresh').set('Cookie', cookie),
+        http().post('/auth/refresh').set('Cookie', cookie),
+      ]);
+      expect([a.status, b.status]).toEqual([200, 200]);
+    });
+
+    it('AC-001-05: el margen no reabre una sesión cerrada', async () => {
+      const first = await login(app, 'ana@bloom.test');
+      const rotated = await http().post('/auth/refresh').set('Cookie', first.cookie).expect(200);
+      await http()
+        .post('/auth/logout')
+        .set('Cookie', refreshCookie(rotated.headers['set-cookie']))
+        .expect(204);
+
+      await http().post('/auth/refresh').set('Cookie', first.cookie).expect(401);
     });
 
     it('sin cookie responde 401', async () => {
