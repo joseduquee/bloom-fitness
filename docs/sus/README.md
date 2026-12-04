@@ -11,27 +11,33 @@ de referencia del cuestionario SUS: por encima, la usabilidad percibida está po
 - Antes de empezar se explica en voz alta para qué es la prueba, que se evalúa la aplicación y no a la
   persona, y que puede dejarla cuando quiera. Se pide su consentimiento verbal.
 
-## Preparación (10 min antes)
+## Preparación (5 min antes de cada participante)
 
-1. Base de datos recién sembrada: `pnpm --filter @bloom/api exec prisma migrate reset`.
-2. API y web arrancadas (`pnpm dev`) y una segunda ventana o la tele con `/tv` emparejada.
-3. Planificar una sesión para hoy con dos o tres clientes (la de la tarea 3).
-4. Cronómetro y una copia impresa de [cuestionario.md](cuestionario.md) por participante.
+El kit imprimible [kit-prueba-usabilidad.pdf](kit-prueba-usabilidad.pdf) reúne la guía del moderador, la hoja de
+tareas y, para cada participante (E1 a E5), la hoja de observación, el cuestionario y la entrevista.
+
+1. Base de datos recién sembrada: `pnpm --filter @bloom/api exec prisma migrate reset`. El seed crea para hoy
+   a las 18:00 la sesión con Sergio, Carmen, Javi y Lucía que usan las tareas, así que se repite antes de cada
+   participante.
+2. API y web arrancadas (`pnpm dev`).
+3. Pantalla emparejada: como `admin@bloom.test`, en **Pantallas** se crea una pantalla y se genera el código, que
+   se introduce en `/tv` en la tele o en una segunda ventana.
+4. Se cierra la sesión del administrador y se deja la pantalla de inicio de sesión.
 
 ## Tareas
 
 Se leen de una en una. El participante piensa en voz alta. Solo se ayuda si lleva más de dos
 minutos atascado; en ese caso la tarea cuenta como no completada.
 
-| Nº  | Tarea                                                                                         | Se completa cuando…                                        |
-| --- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| T1  | Entra como entrenador y busca en la agenda las sesiones de esta semana.                       | Ve la semana con la sesión de hoy.                         |
-| T2  | Planifica una sesión para mañana a las 18:00 con dos clientes.                                | La sesión aparece en la agenda.                            |
-| T3  | Empieza la sesión de hoy con la plantilla que propone la aplicación a cada cliente.           | El panel está «En directo».                                |
-| T4  | Registra la primera serie de un cliente (por ejemplo, 40 kg × 10) y mira la pantalla de sala. | La serie se ve en el panel y en la tele.                   |
-| T5  | A otro cliente, cámbiale la carga del ejercicio actual y pasa al siguiente ejercicio.         | La carga nueva y el ejercicio siguiente se ven en la tele. |
-| T6  | Marca como ausente a un cliente y termina la sesión.                                          | Aparece el resumen de la sesión.                           |
-| T7  | Consulta la evolución de la carga máxima de un cliente en un ejercicio.                       | Ve la gráfica de ese ejercicio.                            |
+| Nº  | Tarea                                                                                                                                   | Se completa cuando…                                        |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| T1  | Entra con el usuario del entrenador y busca en la agenda las sesiones de esta semana.                                                   | Ve la vista semanal con la sesión de hoy a las 18:00.      |
+| T2  | Planifica una sesión para mañana de 19:00 a 20:00 con Pablo y Elena.                                                                    | La sesión aparece en la agenda de mañana.                  |
+| T3  | Empieza la sesión de hoy de las 18:00. Acepta la plantilla que propone la aplicación para Sergio y elige una para Carmen, Javi y Lucía. | El panel muestra «En directo» con las cuatro tarjetas.     |
+| T4  | Registra la primera serie de Sergio con 40 kg y 10 repeticiones y comprueba que aparece en la pantalla de sala.                         | La serie se ve en el panel y en la tele.                   |
+| T5  | A Carmen, cámbiale la carga del ejercicio actual a 25 kg y pásala al siguiente ejercicio.                                               | La carga nueva y el ejercicio siguiente se ven en la tele. |
+| T6  | Lucía no ha venido: márcala como ausente y termina la sesión.                                                                           | Aparece el resumen de la sesión.                           |
+| T7  | Consulta el histórico de Sergio y la gráfica de carga máxima del ejercicio que le has registrado.                                       | Ve el histórico de Sergio con ese ejercicio seleccionado.  |
 
 Por cada tarea se anota en [plantilla-tareas.csv](plantilla-tareas.csv): si la completa, el tiempo en
 segundos, los errores (clics en un sitio equivocado, vueltas atrás) y lo que comente.
